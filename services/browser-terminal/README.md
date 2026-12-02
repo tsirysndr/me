@@ -193,3 +193,34 @@ against a different WISP relay. Node 24 runs the test with
 
 The Dockerfile and guest initialization scripts in `linux/` describe the image
 customizations. No SSH daemon runs in the browser image.
+
+### Guest OS launcher
+
+Open `/terminal/guests/index.html` on HTTPS or localhost in a JSPI-capable
+browser. Each guest uses a dedicated worker and an exclusive per-OS Web Lock.
+Linux uses the kernel bundle's OPFS data-disk template. BSD and XNU store
+changed 64 KiB pages in a separate OPFS directory bound to the base identity.
+The **+** button opens an independent login PTY in the same guest. Each shell tab
+has its own input, output and scrollback. Close it with **×** or exit its shell.
+Use the guest's shutdown command or run `sync` before closing the tab.
+XNU loads the hosted kernel, APFS root disk and kext collection. The manifest
+supplies the system volume boot UUID. All six guests use the same public IPv4
+echo relay and Wisp TCP backend.
+
+From the website root, after installing this terminal's npm dependencies:
+
+```sh
+node services/browser-terminal/guests/build.mjs
+python3 services/browser-terminal/guests/pack.py ../unkernel/vendor/build static/terminal/guests
+# Minimal Debian uses the initramfs BusyBox ping applet. Requires mkfs.erofs with incremental builds.
+services/browser-terminal/guests/debian-ping.sh ../unkernel/vendor/build/distro/debian.erofs /tmp/browser-debian.erofs
+python3 services/browser-terminal/guests/pack.py --debian-image /tmp/browser-debian.erofs ../unkernel/vendor/build static/terminal/guests
+python3 services/browser-terminal/guests/pack.py --xnu ../unkernel/vendor/build static/terminal/guests
+```
+
+The JS build reads the sibling unkernel SDK source (`UNKERNEL_SOURCE` overrides
+its location). Package only fresh distribution images. The packer writes
+deduplicated gzip chunks, skips zero-filled chunks, and records SHA-256 hashes.
+A content-matched startup profile prefetches early blocks alongside streaming
+kernel compilation. Remaining blocks load on demand. Verified compressed data
+is cached across visits. Generated disk blobs stay outside Git.

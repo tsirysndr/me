@@ -214,6 +214,9 @@ export default function KeyboardShortcuts() {
             Linux terminal pane
           </h2>
           <div class="terminal-pane-help" aria-label="Terminal shortcuts">
+            <a href="/terminal/guests/index.html" target="_blank" rel="noopener">
+              Guest consoles ↗
+            </a>
             <button type="button" onClick={hideTerminal}>
               <kbd>Ctrl + `</kbd> hide
             </button>

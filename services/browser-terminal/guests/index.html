@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Guest console · Tsiry Sandratraina</title>
+  <link rel="stylesheet" href="../terminal.css">
+  <link rel="stylesheet" href="./guests.css">
+  <!-- guest-marks -->
+  <main>
+    <header><a href="/" aria-label="Home">~/</a><svg class="header-mark" width="22" height="22" role="img" aria-label="Alpine Linux"><use href="#mark-alpine"/></svg><form>
+<label>Guest <span class="guest-picker"><select name="os"><option value="alpine">Alpine</option><option value="debian">Debian</option><option value="freebsd">FreeBSD</option><option value="netbsd">NetBSD</option><option value="openbsd">OpenBSD</option><option value="xnu">XNU</option></select></span></label>
+<button>Boot</button></form><button hidden id="switch" title="Shut down or sync the guest first">Return to guest selection</button><output role="status">Changes are saved in this browser.</output></header>
+    <nav id="sessions" aria-label="Console sessions" hidden>
+      <span id="session-list"><button id="primary-tab" aria-pressed="true">Console</button></span>
+      <button id="new-session" aria-label="New shell session" title="New shell session" disabled>+</button>
+    </nav>
+    <div id="terminal" class="awaiting-boot">
+      <div id="boot-guide">
+        <svg width="64" height="64" aria-hidden="true"><use href="#mark-alpine"/></svg>
+        <h1>Alpine Linux</h1>
+        <p>Select a guest above and press <strong>Boot</strong> to open its console.</p>
+      </div><div id="boot-console" class="session-pane" aria-label="Guest console"></div></div>
+  </main>
+  <script type="module" src="./main.js"></script>
+</html>

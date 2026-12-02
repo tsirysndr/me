@@ -9,3 +9,6 @@
 _fresh/
 # npm dependencies
 node_modules/
+
+/static/terminal/guests/blocks/
+/static/terminal/guests/*.json
