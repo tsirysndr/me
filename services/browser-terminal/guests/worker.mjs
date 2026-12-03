@@ -14,7 +14,7 @@ let sessions;
 let vm, input = [], size;
 const status = (text) => postMessage({ text });
 async function boot({ os }) {
-  const linux = ["alpine", "debian"].includes(os);
+  const linux = ["alpine", "debian", "nixos"].includes(os);
   const xnu = os === "xnu";
   const res = await fetch(
     new URL(os + ".json?v=" + __GUEST_VERSION__, location.href),

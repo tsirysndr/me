@@ -19,7 +19,7 @@ export function loginPrompt(os) {
 // Each tab owns one PTY connection. Closing a pending tab cancels its OPEN.
 export function guestSessions(vm, os) {
   const sessions = new Map();
-  const linux = os === "alpine" || os === "debian";
+  const linux = ["alpine", "debian", "nixos"].includes(os);
   async function open(id, size) {
     const state = { abort: new AbortController(), size };
     sessions.set(id, state);

@@ -12,6 +12,7 @@ parser.add_argument("build", type=Path)
 parser.add_argument("out", type=Path)
 selection = parser.add_mutually_exclusive_group()
 selection.add_argument("--debian-image", type=Path, help="package only the specified browser Debian image")
+selection.add_argument("--nixos", action="store_true", help="package only the NixOS root image")
 selection.add_argument("--xnu", action="store_true", help="package the public XNU APFS base and kext collection only")
 args = parser.parse_args()
 build, out = args.build, args.out
@@ -70,13 +71,15 @@ def pack_disk(disk, legacy_identity=False):
     return dict(size=disk.stat().st_size, identity=identity, chunk=chunk, blocks=hashes,
                 bootPacks=boot_packs(disk, profiles.get(checksum.hexdigest(), [])))
 
-guests = ("alpine", "debian", "freebsd", "netbsd", "openbsd")
+guests = ("alpine", "debian", "nixos", "freebsd", "netbsd", "openbsd")
 if args.xnu:
     guests = ("xnu",)
+elif args.nixos:
+    guests = ("nixos",)
 elif args.debian_image:
     guests = ("debian",)
 for os in guests:
-    linux = os in ("alpine", "debian")
+    linux = os in ("alpine", "debian", "nixos")
     if os == "xnu":
         base = build / os
         kernel = base / "obj/RELEASE_ARM64_WASM/kernel.wasm"
