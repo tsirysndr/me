@@ -216,6 +216,8 @@ python3 services/browser-terminal/guests/pack.py ../unkernel/vendor/build static
 services/browser-terminal/guests/debian-ping.sh ../unkernel/vendor/build/distro/debian.erofs /tmp/browser-debian.erofs
 python3 services/browser-terminal/guests/pack.py --debian-image /tmp/browser-debian.erofs ../unkernel/vendor/build static/terminal/guests
 python3 services/browser-terminal/guests/pack.py --xnu ../unkernel/vendor/build static/terminal/guests
+../unkernel/kernel/zircon.sh debian-zbi
+python3 services/browser-terminal/guests/pack.py --zircon ../unkernel/vendor/build static/terminal/guests
 ```
 
 The JS build reads the sibling unkernel SDK source (`UNKERNEL_SOURCE` overrides
