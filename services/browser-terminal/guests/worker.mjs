@@ -15,6 +15,7 @@ let vm, input = [], size;
 const status = (text) => postMessage({ text });
 async function boot({ os }) {
   const linux = ["alpine", "debian", "nixos"].includes(os);
+  const zircon = os === "zircon";
   const xnu = os === "xnu";
   const res = await fetch(
     new URL(os + ".json?v=" + __GUEST_VERSION__, location.href),
@@ -43,25 +44,21 @@ async function boot({ os }) {
   }
   base.prefetch();
   const kernel = await compileKernel(m);
-  const identity = m.identity;
-  const root = await navigator.storage.getDirectory();
-  const dir = await root.getDirectoryHandle("portfolio-guests", {
-    create: true,
-  });
-  const disks = linux
-    ? [
-      await openDataDisk({
-        backend: "opfs",
-        name: "portfolio-" + os,
-        template: bundledBoot(kernel).datadisk,
-      }),
-    ]
-    : [
-      await privateDisk(
-        await dir.getDirectoryHandle(os + "-" + identity, { create: true }),
-        base,
-      ),
-    ];
+  const disks = [];
+  if (linux) {
+    disks.push(await openDataDisk({
+      backend: "opfs",
+      name: "portfolio-" + os,
+      template: bundledBoot(kernel).datadisk,
+    }));
+  } else if (!zircon) {
+    const root = await navigator.storage.getDirectory();
+    const dir = await root.getDirectoryHandle("portfolio-guests", { create: true });
+    disks.push(await privateDisk(
+      await dir.getDirectoryHandle(os + "-" + m.identity, { create: true }),
+      base,
+    ));
+  }
   if (xnu && m.kexts) disks.push(readonly(packedBase(m.kexts)));
   const cmdline = linux ? "console=hvc0 rdinit=/init" : ({
     freebsd: "vfs.root.mountfrom=ufs:/dev/kwblk0",
@@ -91,8 +88,8 @@ async function boot({ os }) {
     kernel,
     disks,
     cmdline,
-    memoryMiB: xnu ? 2048 : os === "netbsd" ? 256 : 1024,
-    ...(linux ? { distro: readonly(base) } : { initrd: null }),
+    memoryMiB: zircon ? 1920 : xnu ? 2048 : os === "netbsd" ? 256 : 1024,
+    ...(linux ? { distro: readonly(base) } : { initrd: zircon ? await base.range(0, base.size) : null }),
     net: network,
     consoleSize: { cols: size[0], rows: size[1] },
     onOutput(bytes) {
@@ -109,10 +106,12 @@ async function boot({ os }) {
   for (const bytes of input) vm.write(bytes);
   input = [];
   vm.resize(...size);
-  sessions = guestSessions(vm, os);
-  postMessage({ sessionsReady: true });
+  if (!zircon) {
+    sessions = guestSessions(vm, os);
+    postMessage({ sessionsReady: true });
+  }
   const result = await vm.exited;
-  sessions.closeAll();
+  sessions?.closeAll();
   sessions = undefined;
   postMessage({ sessionsReady: false });
   status("Guest stopped (" + result.kind + ")");

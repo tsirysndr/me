@@ -14,6 +14,7 @@ selection = parser.add_mutually_exclusive_group()
 selection.add_argument("--debian-image", type=Path, help="package only the specified browser Debian image")
 selection.add_argument("--nixos", action="store_true", help="package only the NixOS root image")
 selection.add_argument("--xnu", action="store_true", help="package the public XNU APFS base and kext collection only")
+selection.add_argument("--zircon", action="store_true", help="package the Zircon kernel and Debian boot image only")
 args = parser.parse_args()
 build, out = args.build, args.out
 blobs = out / "blocks"
@@ -72,7 +73,9 @@ def pack_disk(disk, legacy_identity=False):
                 bootPacks=boot_packs(disk, profiles.get(checksum.hexdigest(), [])))
 
 guests = ("alpine", "debian", "nixos", "freebsd", "netbsd", "openbsd")
-if args.xnu:
+if args.zircon:
+    guests = ("zircon",)
+elif args.xnu:
     guests = ("xnu",)
 elif args.nixos:
     guests = ("nixos",)
@@ -80,7 +83,10 @@ elif args.debian_image:
     guests = ("debian",)
 for os in guests:
     linux = os in ("alpine", "debian", "nixos")
-    if os == "xnu":
+    if os == "zircon":
+        kernel = build / "zircon/zircon.wasm"
+        manifest = pack_disk(build / "zircon/debian.zbi")
+    elif os == "xnu":
         base = build / os
         kernel = base / "obj/RELEASE_ARM64_WASM/kernel.wasm"
         manifest = pack_disk(base / "root-apfs.img", legacy_identity=True)

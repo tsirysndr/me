@@ -24,6 +24,9 @@ const guide = document.querySelector("#boot-guide");
 select.onchange = () => {
   const name = select.selectedOptions[0].textContent +
     (["alpine", "debian"].includes(select.value) ? " Linux" : "");
+  message.value = select.value === "zircon"
+    ? "Debian on Zircon · changes last until shutdown."
+    : "Changes are saved in this browser.";
   guide.querySelector("h1").textContent = name;
   for (
     const use of document.querySelectorAll(".header-mark use, #boot-guide use")

@@ -18,7 +18,7 @@ default shell, Bash, OpenSSH, curl, Git, neofetch and passwordless sudo/root.
 shortcuts. Linux loads only when opened. **Guest consoles** in the terminal toolbar opens
 the [browser OS launcher](https://tsiry-sandratraina.com/terminal/guests/index.html).
 Alpine, Debian, FreeBSD, NetBSD, OpenBSD and XNU stream compressed, read-only images.
-Guest writes are saved in OPFS on the visitor’s browser. BSD consoles sign in as `unkernel` and XNU consoles sign in as `mac`.
+Zircon boots Debian through Starnix on a single serial console. Its files live in RAM until shutdown. The other guests save writes in OPFS on the visitor’s browser. BSD consoles sign in as `unkernel` and XNU consoles sign in as `mac`.
 
 ### Usage
 
