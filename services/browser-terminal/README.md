@@ -204,7 +204,7 @@ The **+** button opens an independent login PTY in the same guest. Each shell ta
 has its own input, output and scrollback. Close it with **×** or exit its shell.
 Use the guest's shutdown command or run `sync` before closing the tab.
 XNU loads the hosted kernel, APFS root disk and kext collection. The manifest
-supplies the system volume boot UUID. All six guests use the same public IPv4
+supplies the system volume boot UUID. The guests use the same public IPv4
 echo relay and Wisp TCP backend.
 
 From the website root, after installing this terminal's npm dependencies:
@@ -212,6 +212,7 @@ From the website root, after installing this terminal's npm dependencies:
 ```sh
 node services/browser-terminal/guests/build.mjs
 python3 services/browser-terminal/guests/pack.py ../unkernel/vendor/build static/terminal/guests
+python3 services/browser-terminal/guests/pack.py ../unkernel/vendor/build static/terminal/guests --linux ubuntu fedora alma rocky arch gentoo slackware opensuse
 # Minimal Debian uses the initramfs BusyBox ping applet. Requires mkfs.erofs with incremental builds.
 services/browser-terminal/guests/debian-ping.sh ../unkernel/vendor/build/distro/debian.erofs /tmp/browser-debian.erofs
 python3 services/browser-terminal/guests/pack.py --debian-image /tmp/browser-debian.erofs ../unkernel/vendor/build static/terminal/guests

@@ -31,7 +31,7 @@ select.onchange = () => {
   for (
     const use of document.querySelectorAll(".header-mark use, #boot-guide use")
   ) {
-    use.setAttribute("href", "#mark-" + select.value);
+    use.setAttribute("href", document.getElementById("mark-" + select.value) ? "#mark-" + select.value : "#mark-console");
   }
   document.querySelector(".header-mark").setAttribute("aria-label", name);
 };

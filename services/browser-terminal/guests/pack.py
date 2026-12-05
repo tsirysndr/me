@@ -7,6 +7,7 @@ import argparse
 import uuid
 from pathlib import Path
 
+linux_guests = json.loads(Path(__file__).with_name("linux-guests.json").read_text())
 parser = argparse.ArgumentParser()
 parser.add_argument("build", type=Path)
 parser.add_argument("out", type=Path)
@@ -15,6 +16,7 @@ selection.add_argument("--debian-image", type=Path, help="package only the speci
 selection.add_argument("--nixos", action="store_true", help="package only the NixOS root image")
 selection.add_argument("--xnu", action="store_true", help="package the public XNU APFS base and kext collection only")
 selection.add_argument("--zircon", action="store_true", help="package the Zircon kernel and Debian boot image only")
+selection.add_argument("--linux", nargs="+", choices=linux_guests, help="package the selected Linux images")
 args = parser.parse_args()
 build, out = args.build, args.out
 blobs = out / "blocks"
@@ -72,8 +74,10 @@ def pack_disk(disk, legacy_identity=False):
     return dict(size=disk.stat().st_size, identity=identity, chunk=chunk, blocks=hashes,
                 bootPacks=boot_packs(disk, profiles.get(checksum.hexdigest(), [])))
 
-guests = ("alpine", "debian", "nixos", "freebsd", "netbsd", "openbsd")
-if args.zircon:
+guests = (*linux_guests, "freebsd", "netbsd", "openbsd")
+if args.linux:
+    guests = args.linux
+elif args.zircon:
     guests = ("zircon",)
 elif args.xnu:
     guests = ("xnu",)
@@ -82,7 +86,7 @@ elif args.nixos:
 elif args.debian_image:
     guests = ("debian",)
 for os in guests:
-    linux = os in ("alpine", "debian", "nixos")
+    linux = os in linux_guests
     if os == "zircon":
         kernel = build / "zircon/zircon.wasm"
         manifest = pack_disk(build / "zircon/debian.zbi")

@@ -1,0 +1,13 @@
+{
+  "alpine": "Alpine",
+  "debian": "Debian",
+  "nixos": "NixOS",
+  "ubuntu": "Ubuntu",
+  "fedora": "Fedora",
+  "alma": "AlmaLinux",
+  "rocky": "Rocky Linux",
+  "arch": "Arch Linux ARM",
+  "gentoo": "Gentoo",
+  "slackware": "Slackware",
+  "opensuse": "openSUSE Leap"
+}

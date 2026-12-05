@@ -11,6 +11,7 @@ const versionHash = createHash("sha256");
 for (
   const path of [
     "index.html",
+    "linux-guests.json",
     "guests.css",
     "guest-marks.svg",
     "main.mjs",
@@ -46,7 +47,11 @@ await build({
   external: ["*.wasm"],
 });
 await copyFile(resolve(here, "guests.css"), resolve(out, "guests.css"));
+const linuxGuests = JSON.parse(await readFile(resolve(here, "linux-guests.json"), "utf8"));
 const html = (await readFile(resolve(here, "index.html"), "utf8"))
+  .replace("<!-- linux-options -->", Object.entries(linuxGuests).map(([id, name]) =>
+    `<option value="${id}">${name}</option>`
+  ).join(""))
   .replace(
     "<!-- guest-marks -->",
     await readFile(resolve(here, "guest-marks.svg"), "utf8"),

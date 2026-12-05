@@ -17,7 +17,7 @@ default shell, Bash, OpenSSH, curl, Git, neofetch and passwordless sudo/root.
 **Ctrl + Shift + backtick** toggles terminal fullscreen. **?** shows keyboard
 shortcuts. Linux loads only when opened. **Guest consoles** in the terminal toolbar opens
 the [browser OS launcher](https://tsiry-sandratraina.com/terminal/guests/index.html).
-Alpine, Debian, FreeBSD, NetBSD, OpenBSD and XNU stream compressed, read-only images.
+Alpine, Debian, NixOS, Ubuntu, Fedora, AlmaLinux, Rocky Linux, Arch Linux ARM, Gentoo, Slackware, openSUSE Leap, FreeBSD, NetBSD, OpenBSD and XNU stream compressed, read-only images.
 Zircon boots Debian through Starnix on a single serial console. Its files live in RAM until shutdown. The other guests save writes in OPFS on the visitor’s browser. BSD consoles sign in as `unkernel` and XNU consoles sign in as `mac`.
 
 ### Usage

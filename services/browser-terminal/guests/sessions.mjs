@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import linuxGuests from "./linux-guests.json" with { type: "json" };
 import { spawnLoginPty } from "unkernel/web";
 
 // Match once per terminal, including prompts split across output chunks.
@@ -19,7 +20,7 @@ export function loginPrompt(os) {
 // Each tab owns one PTY connection. Closing a pending tab cancels its OPEN.
 export function guestSessions(vm, os) {
   const sessions = new Map();
-  const linux = ["alpine", "debian", "nixos"].includes(os);
+  const linux = Object.hasOwn(linuxGuests, os);
   async function open(id, size) {
     const state = { abort: new AbortController(), size };
     sessions.set(id, state);

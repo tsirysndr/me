@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import linuxGuests from "./linux-guests.json" with { type: "json" };
 import {
   bundledBoot,
   createKernel,
@@ -14,7 +15,7 @@ let sessions;
 let vm, input = [], size;
 const status = (text) => postMessage({ text });
 async function boot({ os }) {
-  const linux = ["alpine", "debian", "nixos"].includes(os);
+  const linux = Object.hasOwn(linuxGuests, os);
   const zircon = os === "zircon";
   const xnu = os === "xnu";
   const res = await fetch(
