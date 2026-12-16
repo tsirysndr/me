@@ -8,6 +8,7 @@ export interface PublicPlayerTrack {
   album_uri?: string;
   song_uri?: string;
   artist_uri?: string;
+  waveform?: number[];
   codec?: string;
   bitrate?: number;
   sample_rate?: number;
@@ -42,7 +43,13 @@ export function publicPlayerTrack(
   deviceName = "",
 ): PublicPlayerTrack | null {
   if (!record(value) || !text(value.title)?.trim()) return null;
+  const samples = value.waveform;
+  const hasWaveform =
+    (value.waveform_status == null || value.waveform_status === "ready") &&
+    Array.isArray(samples) && samples.length === 256 &&
+    samples.every((n) => Number.isInteger(n) && n >= 0 && n <= 255);
   return {
+    ...(hasWaveform ? { waveform: samples } : {}),
     title: text(value.title)!,
     artist: text(value.artist) ?? "",
     album_artist: text(value.album_artist) ?? "",

@@ -729,6 +729,12 @@ a:hover {
   margin-top: 16px;
 }
 
+.music-waveform {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+}
+
 .progress-track {
   width: 100%;
   height: 2px;

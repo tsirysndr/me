@@ -1,4 +1,4 @@
-import _ from "lodash";
+import { Waveform } from "../components/Waveform.tsx";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { useTimeFormat } from "../hooks/useFormat.tsx";
 import Progressbar from "./Progressbar.tsx";
@@ -17,7 +17,6 @@ function NowPlaying() {
   const trackLabels = useRef(new TrackLabelState());
   const [liveAvailable, setLiveAvailable] = useState(false);
   const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [progress, setProgress] = useState(0);
   const { formatTime } = useTimeFormat();
   const [label, setLabel] = useState("Now Playing");
   const [isPlaying, setIsPlaying] = useState(false);
@@ -29,6 +28,7 @@ function NowPlaying() {
       albumUri?: string | null;
       songUri?: string | null;
       artistUri?: string | null;
+      waveform?: number[];
       duration?: number;
       progress?: number;
       isPlaying?: boolean;
@@ -36,9 +36,6 @@ function NowPlaying() {
       audioFormat?: string;
     } | null
   >(null);
-  const songRef = useRef(song);
-  const isPlayingRef = useRef(isPlaying);
-
   const readStreamClock = () => {
     const audio = audioRef.current;
     if (!audio || audio.paused || audio.ended || audio.readyState < 2) {
@@ -78,6 +75,7 @@ function NowPlaying() {
         ? `https://rocksky.app/${data.artist_uri.split("at://")[1]}`
         : null,
       isPlaying: data.is_playing,
+      waveform: data.waveform,
       duration: data.length,
       progress: data.elapsed,
       deviceName: data.device_name.trim() || null,
@@ -92,37 +90,15 @@ function NowPlaying() {
 
     progressInterval.current = setInterval(() => {
       setLabel(trackLabels.current.tick(readStreamClock()));
-      if (!isPlayingRef.current) {
-        setProgress(0);
-        return;
-      }
-
-      if (
-        songRef.current && songRef.current.progress && songRef.current.duration
-      ) {
-        setProgress(Math.floor(
-          (songRef.current.progress / songRef.current.duration) * 100,
-        ));
-        setSong((prevSong) => {
-          if (
-            prevSong &&
-            _.get(prevSong, "progress", 0) >= _.get(prevSong, "duration", 0)
-          ) {
-            return {
-              ...prevSong,
-              progress: 0,
-            };
-          }
-
-          if (prevSong?.isPlaying) {
-            return {
-              ...prevSong!,
-              progress: (songRef.current?.progress || 0) + 100,
-            };
-          }
-          return prevSong;
-        });
-      }
+      setSong((current) => {
+        if (!current?.isPlaying || !current.duration) return current;
+        const elapsed = current.progress ?? 0;
+        if (elapsed >= current.duration) return current;
+        return {
+          ...current,
+          progress: Math.min(current.duration, elapsed + 100),
+        };
+      });
     }, 100);
 
     return () => {
@@ -170,10 +146,9 @@ function NowPlaying() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    songRef.current = song;
-    isPlayingRef.current = isPlaying;
-  }, [song, isPlaying]);
+  const progress = song?.duration
+    ? Math.min(100, Math.max(0, (song.progress ?? 0) / song.duration * 100))
+    : 0;
 
   return song && (
     <AsciiFrame class="music-player">
@@ -298,7 +273,9 @@ function NowPlaying() {
       {isPlaying && (
         <div class="music-progress">
           <span class="music-time">{formatTime(song.progress || 0)}</span>
-          <Progressbar progress={progress} />
+          {song.waveform
+            ? <Waveform samples={song.waveform} progress={progress} />
+            : <Progressbar progress={Math.floor(progress)} />}
           <span class="music-time">{formatTime(song.duration || 0)}</span>
         </div>
       )}
