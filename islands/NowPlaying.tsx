@@ -1,5 +1,5 @@
 import { Waveform } from "../components/Waveform.tsx";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { useTimeFormat } from "../hooks/useFormat.tsx";
 import Progressbar from "./Progressbar.tsx";
 import { AsciiFrame } from "../components/AsciiFrame.tsx";
@@ -9,6 +9,7 @@ import { AudioEqualizer } from "../components/AudioEqualizer.tsx";
 import { formatAudioDetails } from "../lib/audioFormat.ts";
 import type { NowPlayingSnapshot } from "../lib/nowPlayingFeed.ts";
 import { TrackLabelState } from "../lib/trackLabel.ts";
+import { PlaybackPosition } from "../lib/playbackPosition.ts";
 import { PlaybackEvents } from "../lib/playbackEvents.ts";
 
 function NowPlaying() {
@@ -16,7 +17,8 @@ function NowPlaying() {
   const latencyRef = useRef<() => number>(null);
   const trackLabels = useRef(new TrackLabelState());
   const [liveAvailable, setLiveAvailable] = useState(false);
-  const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const playbackPosition = useRef(new PlaybackPosition());
+  const [position, setPosition] = useState(0);
   const { formatTime } = useTimeFormat();
   const [label, setLabel] = useState("Now Playing");
   const [isPlaying, setIsPlaying] = useState(false);
@@ -30,8 +32,6 @@ function NowPlaying() {
       artistUri?: string | null;
       waveform?: number[];
       duration?: number;
-      progress?: number;
-      isPlaying?: boolean;
       deviceName?: string | null;
       audioFormat?: string;
     } | null
@@ -52,7 +52,11 @@ function NowPlaying() {
   };
 
   const applySnapshot = (snapshot: NowPlayingSnapshot) => {
-    setLabel(trackLabels.current.observe(snapshot, readStreamClock()));
+    const clock = readStreamClock();
+    setLabel(trackLabels.current.observe(snapshot, clock));
+    setPosition(
+      playbackPosition.current.observe(snapshot, clock, performance.now()),
+    );
     const data = snapshot.track;
     if (!data) {
       setSong(null);
@@ -74,39 +78,12 @@ function NowPlaying() {
       artistUri: data.artist_uri
         ? `https://rocksky.app/${data.artist_uri.split("at://")[1]}`
         : null,
-      isPlaying: data.is_playing,
       waveform: data.waveform,
       duration: data.length,
-      progress: data.elapsed,
       deviceName: data.device_name.trim() || null,
       audioFormat: formatAudioDetails(data),
     });
   };
-
-  const startProgressTracking = useCallback(() => {
-    if (progressInterval.current) {
-      clearInterval(progressInterval.current);
-    }
-
-    progressInterval.current = setInterval(() => {
-      setLabel(trackLabels.current.tick(readStreamClock()));
-      setSong((current) => {
-        if (!current?.isPlaying || !current.duration) return current;
-        const elapsed = current.progress ?? 0;
-        if (elapsed >= current.duration) return current;
-        return {
-          ...current,
-          progress: Math.min(current.duration, elapsed + 100),
-        };
-      });
-    }, 100);
-
-    return () => {
-      if (progressInterval.current) {
-        clearInterval(progressInterval.current);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const events = new PlaybackEvents(applySnapshot);
@@ -136,18 +113,17 @@ function NowPlaying() {
   }, []);
 
   useEffect(() => {
-    startProgressTracking();
-
-    return () => {
-      if (progressInterval.current) {
-        clearInterval(progressInterval.current);
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const interval = setInterval(() => {
+      const clock = readStreamClock();
+      setLabel(trackLabels.current.tick(clock));
+      setPosition(playbackPosition.current.read(clock, performance.now()));
+    }, 100);
+    return () => clearInterval(interval);
   }, []);
 
+  const elapsed = label === "Up Next" ? 0 : position;
   const progress = song?.duration
-    ? Math.min(100, Math.max(0, (song.progress ?? 0) / song.duration * 100))
+    ? Math.min(100, Math.max(0, elapsed / song.duration * 100))
     : 0;
 
   return song && (
@@ -272,7 +248,7 @@ function NowPlaying() {
       </div>
       {isPlaying && (
         <div class="music-progress">
-          <span class="music-time">{formatTime(song.progress || 0)}</span>
+          <span class="music-time">{formatTime(elapsed)}</span>
           {song.waveform
             ? <Waveform samples={song.waveform} progress={progress} />
             : <Progressbar progress={Math.floor(progress)} />}
