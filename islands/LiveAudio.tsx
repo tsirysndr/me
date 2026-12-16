@@ -26,7 +26,7 @@ export default function LiveAudio(
     let retry: ReturnType<typeof setTimeout> | undefined;
     let destroy: (() => void) | undefined;
     const nativeLatency = () => {
-      const ranges = audio.seekable;
+      const ranges = audio.seekable.length ? audio.seekable : audio.buffered;
       const edge = ranges.length
         ? ranges.end(ranges.length - 1)
         : audio.currentTime;
