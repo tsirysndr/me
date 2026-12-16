@@ -6,11 +6,10 @@ export function Waveform(
   const gradient = useId();
   const path = useMemo(() => {
     const bars = [];
-    // Pool neighboring RMS levels so the gaps stay legible on narrow screens.
-    for (let i = 0; i < samples.length; i += 4) {
-      const peak = Math.max(...samples.slice(i, i + 4));
+    for (let i = 0; i < samples.length; i += 2) {
+      const peak = Math.max(samples[i], samples[i + 1] ?? 0);
       const height = Math.max(1, Math.sqrt(peak / 255) * 20);
-      bars.push(`M${i + 0.5} ${21 - height}h3v${height * 1.35}h-3Z`);
+      bars.push(`M${i + 0.5} ${21 - height}h1v${height * 1.35}h-1Z`);
     }
     return bars.join(" ");
   }, [samples]);
