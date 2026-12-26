@@ -13,8 +13,10 @@ export function clampVolumeDb(value: unknown): number {
 export const PI_DEVICE = "orange pi zero 3w";
 export const DJ_DEVICE = "rocksky dj";
 
+// The Pi's HLS stream carries whatever the Pi plays: its own queue, or the
+// DJ mix while a Rocksky DJ set drives its engine. So both names stream.
 export function canStreamFromDevice(name?: string | null): boolean {
-  return name?.trim().toLowerCase() === PI_DEVICE;
+  return isPreferredDevice(name);
 }
 
 /** Devices whose playback the page shows: the Pi's player and the Rocksky DJ console. */
