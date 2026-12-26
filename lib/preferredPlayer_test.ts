@@ -84,6 +84,34 @@ Deno.test("Pi track pushes and resume recover without making Pi primary", () => 
   assertEquals(state.playing(13000)?.elapsed, 6000);
 });
 
+Deno.test("a playing Rocksky DJ set wins over the Pi, and hands back when it stops", () => {
+  const state = new PreferredPlayerState();
+  state.ingest(snapshot, 10000);
+  state.ingest({
+    type: "message",
+    device_id: "dj",
+    device_name: "Rocksky DJ",
+    data: { ...track, type: "track", title: "DJ set" },
+  }, 10500);
+  assertEquals(state.playing(11000)?.title, "DJ set");
+  assertEquals(state.playing(11000)?.device_name, "Rocksky DJ");
+  state.ingest({
+    type: "message",
+    device_id: "pi",
+    device_name: "Orange Pi Zero 3W",
+    data: { ...track, type: "track", title: "Pi later" },
+  }, 11500);
+  assertEquals(state.playing(12000)?.title, "DJ set");
+  state.ingest({
+    type: "message",
+    device_id: "dj",
+    device_name: "Rocksky DJ",
+    data: { type: "status", status: 2 },
+  }, 12500);
+  assertEquals(state.playing(13000)?.title, "Pi later");
+  assertEquals(state.playing(13000)?.device_name, "Orange Pi Zero 3W");
+});
+
 Deno.test("public Pi response includes audio metadata but excludes private fields", () => {
   const state = new PreferredPlayerState();
   state.ingest({

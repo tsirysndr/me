@@ -15,10 +15,15 @@ backtick** or the floating keyboard button to open the
 [browser Linux terminal](services/browser-terminal/README.md), with Fish as its
 default shell, Bash, OpenSSH, curl, Git, neofetch and passwordless sudo/root.
 **Ctrl + Shift + backtick** toggles terminal fullscreen. **?** shows keyboard
-shortcuts. Linux loads only when opened. **Guest consoles** in the terminal toolbar opens
-the [browser OS launcher](https://tsiry-sandratraina.com/terminal/guests/index.html).
-Alpine, Debian, NixOS, Ubuntu, Fedora, AlmaLinux, Rocky Linux, Arch Linux ARM, Gentoo, Slackware, openSUSE Leap, FreeBSD, NetBSD, OpenBSD and XNU stream compressed, read-only images.
-Zircon boots Debian through Starnix on a single serial console. Its files live in RAM until shutdown. The other guests save writes in OPFS on the visitor’s browser. BSD consoles sign in as `unkernel` and XNU consoles sign in as `mac`.
+shortcuts. Linux loads only when opened. **Guest consoles** in the terminal
+toolbar opens the
+[browser OS launcher](https://tsiry-sandratraina.com/terminal/guests/index.html).
+Alpine, Debian, NixOS, Ubuntu, Fedora, AlmaLinux, Rocky Linux, Arch Linux ARM,
+Gentoo, Slackware, openSUSE Leap, FreeBSD, NetBSD, OpenBSD and XNU stream
+compressed, read-only images. Zircon boots Debian through Starnix on a single
+serial console. Its files live in RAM until shutdown. The other guests save
+writes in OPFS on the visitor’s browser. BSD consoles sign in as `unkernel` and
+XNU consoles sign in as `mac`.
 
 ### Usage
 
@@ -45,10 +50,11 @@ and reconnects when returning to the tab or coming back online. The server
 retries failed Rocksky connections, including failed login-file reads and
 half-open sockets, without requiring a visitor to reload the page.
 
-The now-playing component prefers **Orange Pi Zero 3W** whenever that device is
-connected and playing, independently of Rocksky's selected player. Otherwise it
-uses the normal Rocksky, Spotify, and last-played fallback. Live audio always
-comes from the Orange Pi's `/live/stream.m3u8` endpoint.
+The now-playing component prefers a playing **Rocksky DJ** console, then
+**Orange Pi Zero 3W** whenever that device is connected and playing,
+independently of Rocksky's selected player. Otherwise it uses the normal
+Rocksky, Spotify, and last-played fallback. Live audio always comes from the
+Orange Pi's `/live/stream.m3u8` endpoint.
 
 Visitor volume is persisted in localStorage through a Jotai vanilla store and
 restored after reloads. New visitors start muted at −24 dB. If the browser

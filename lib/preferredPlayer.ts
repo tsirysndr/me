@@ -1,4 +1,4 @@
-import { canStreamFromDevice } from "./liveAudio.ts";
+import { isDjDevice, isPreferredDevice } from "./liveAudio.ts";
 
 export interface PublicPlayerTrack {
   title: string;
@@ -75,8 +75,10 @@ function elapsed(entry: Entry, now: number): number {
     : progress;
 }
 
-// A display-only view of one named device. Primary selection is deliberately
-// ignored. Queue entries, stream URLs, credentials and other devices stay out.
+// A display-only view of the named devices. Primary selection is deliberately
+// ignored: a playing Rocksky DJ set wins over the Pi's own player, which wins
+// over everything else. Queue entries, stream URLs, credentials and other
+// devices stay out.
 export class PreferredPlayerState {
   private devices = new Map<string, Entry>();
 
@@ -85,8 +87,8 @@ export class PreferredPlayerState {
   }
 
   private track(id: unknown, name: unknown, value: unknown, now: number) {
-    if (typeof id !== "string" || !canStreamFromDevice(text(name))) return;
-    const track = publicPlayerTrack(value, "Orange Pi Zero 3W");
+    if (typeof id !== "string" || !isPreferredDevice(text(name))) return;
+    const track = publicPlayerTrack(value, text(name)!.trim());
     if (!track) {
       this.devices.delete(id);
       return;
@@ -116,7 +118,7 @@ export class PreferredPlayerState {
       frame.type === "message" && typeof frame.device_id === "string" &&
       record(frame.data)
     ) {
-      if (!canStreamFromDevice(text(frame.device_name))) {
+      if (!isPreferredDevice(text(frame.device_name))) {
         this.devices.delete(frame.device_id);
         return;
       }
@@ -137,9 +139,10 @@ export class PreferredPlayerState {
   }
 
   playing(now = Date.now()): PublicPlayerTrack | null {
+    const rank = (e: Entry) => (isDjDevice(e.track.device_name) ? 1 : 0);
     const entry = [...this.devices.values()]
       .filter((e) => e.track.is_playing && now - e.trackAt < 12_000)
-      .sort((a, b) => b.trackAt - a.trackAt)[0];
+      .sort((a, b) => rank(b) - rank(a) || b.trackAt - a.trackAt)[0];
     return entry ? { ...entry.track, elapsed: elapsed(entry, now) } : null;
   }
 }

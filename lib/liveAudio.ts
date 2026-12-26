@@ -10,8 +10,21 @@ export function clampVolumeDb(value: unknown): number {
   );
 }
 
+export const PI_DEVICE = "orange pi zero 3w";
+export const DJ_DEVICE = "rocksky dj";
+
 export function canStreamFromDevice(name?: string | null): boolean {
-  return name?.trim().toLowerCase() === "orange pi zero 3w";
+  return name?.trim().toLowerCase() === PI_DEVICE;
+}
+
+/** Devices whose playback the page shows: the Pi's player and the Rocksky DJ console. */
+export function isPreferredDevice(name?: string | null): boolean {
+  const n = name?.trim().toLowerCase();
+  return n === PI_DEVICE || n === DJ_DEVICE;
+}
+
+export function isDjDevice(name?: string | null): boolean {
+  return name?.trim().toLowerCase() === DJ_DEVICE;
 }
 
 // The minimum is the muted floor of the control, not an audible -24 dB gain.

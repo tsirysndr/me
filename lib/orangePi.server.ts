@@ -1,6 +1,6 @@
 import { PreferredPlayerState } from "./preferredPlayer.ts";
 import type { PublicPlayerTrack } from "./preferredPlayer.ts";
-import { canStreamFromDevice } from "./liveAudio.ts";
+import { isPreferredDevice } from "./liveAudio.ts";
 import { createRockskySocket } from "./rockskySocket.ts";
 
 const OWNER_DID = "did:plc:7vdlgi2bflelz7mmuxoqjfcr";
@@ -41,7 +41,7 @@ const connection = createRockskySocket({
     if (
       data.type === "devices" || data.type === "device_unregistered" ||
       (data.type === "message" &&
-        canStreamFromDevice(
+        isPreferredDevice(
           typeof data.device_name === "string" ? data.device_name : undefined,
         ) &&
         ["track", "status"].includes(String(message?.type)))
