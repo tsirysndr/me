@@ -33,6 +33,9 @@ async function loadOwnerToken(): Promise<string | undefined> {
 
 const connection = createRockskySocket({
   url: Deno.env.get("ROCKSKY_WS_URL"),
+  // The relay answers a registration only after its database does, which has
+  // taken twenty seconds under load; giving up sooner means never connecting.
+  handshakeMs: 45_000,
   loadToken: loadOwnerToken,
   onFrame(frame) {
     state.ingest(frame);
