@@ -17,6 +17,10 @@ function NowPlaying() {
   const latencyRef = useRef<() => number>(null);
   const trackLabels = useRef(new TrackLabelState());
   const [liveAvailable, setLiveAvailable] = useState(false);
+  const streamingRef = useRef(false);
+  const holdRef = useRef<
+    { timer: ReturnType<typeof setTimeout>; pending: NowPlayingSnapshot } | null
+  >(null);
   const playbackPosition = useRef(new PlaybackPosition());
   const [position, setPosition] = useState(0);
   const { formatTime } = useTimeFormat();
@@ -51,7 +55,7 @@ function NowPlaying() {
     return { positionMs: audio.currentTime * 1000, latencyMs: latency * 1000 };
   };
 
-  const applySnapshot = (snapshot: NowPlayingSnapshot) => {
+  const render = (snapshot: NowPlayingSnapshot) => {
     const clock = readStreamClock();
     setLabel(trackLabels.current.observe(snapshot, clock));
     setPosition(
@@ -85,6 +89,33 @@ function NowPlaying() {
     });
   };
 
+  // Metadata lags the audio by several relays; while the stream is playing, a
+  // short gap keeps the player mounted instead of tearing the audio down.
+  const HOLD_MS = 20_000;
+  const applySnapshot = (snapshot: NowPlayingSnapshot) => {
+    const gap = !snapshot.track || snapshot.source === "last-played";
+    if (gap && streamingRef.current) {
+      if (holdRef.current) {
+        holdRef.current.pending = snapshot;
+      } else {
+        holdRef.current = {
+          pending: snapshot,
+          timer: setTimeout(() => {
+            const held = holdRef.current;
+            holdRef.current = null;
+            if (held) render(held.pending);
+          }, HOLD_MS),
+        };
+      }
+      return;
+    }
+    if (holdRef.current) {
+      clearTimeout(holdRef.current.timer);
+      holdRef.current = null;
+    }
+    render(snapshot);
+  };
+
   useEffect(() => {
     const events = new PlaybackEvents(applySnapshot);
     events.restart();
@@ -108,9 +139,16 @@ function NowPlaying() {
       globalThis.removeEventListener("online", online);
       globalThis.removeEventListener("pageshow", pageshow);
       globalThis.removeEventListener("pagehide", pagehide);
+      if (holdRef.current) clearTimeout(holdRef.current.timer);
       events.stop();
     };
   }, []);
+
+  useEffect(() => {
+    streamingRef.current = Boolean(
+      song && canStreamFromDevice(song.deviceName) && liveAvailable,
+    );
+  }, [song, liveAvailable]);
 
   useEffect(() => {
     const interval = setInterval(() => {

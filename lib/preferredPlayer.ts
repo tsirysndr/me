@@ -79,6 +79,11 @@ function elapsed(entry: Entry, now: number): number {
 // ignored: a playing Rocksky DJ set wins over the Pi's own player, which wins
 // over everything else. Queue entries, stream URLs, credentials and other
 // devices stay out.
+// A device is alive while its pushes keep coming. playerd pushes every two
+// seconds, but they cross several relays, so a short window hid the player on
+// every hiccup; the audio element unmounting is what listeners heard as a cut.
+export const FRESH_MS = 45_000;
+
 export class PreferredPlayerState {
   private devices = new Map<string, Entry>();
 
@@ -132,6 +137,7 @@ export class PreferredPlayerState {
         if (entry) {
           entry.track.elapsed = elapsed(entry, now);
           entry.positionAt = now;
+          entry.trackAt = now;
           entry.track.is_playing = frame.data.status === 1;
         }
       }
@@ -141,7 +147,7 @@ export class PreferredPlayerState {
   playing(now = Date.now()): PublicPlayerTrack | null {
     const rank = (e: Entry) => (isDjDevice(e.track.device_name) ? 1 : 0);
     const entry = [...this.devices.values()]
-      .filter((e) => e.track.is_playing && now - e.trackAt < 12_000)
+      .filter((e) => e.track.is_playing && now - e.trackAt < FRESH_MS)
       .sort((a, b) => rank(b) - rank(a) || b.trackAt - a.trackAt)[0];
     return entry ? { ...entry.track, elapsed: elapsed(entry, now) } : null;
   }

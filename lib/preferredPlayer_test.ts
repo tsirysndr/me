@@ -55,7 +55,7 @@ Deno.test("Pi pause, stop, disconnect, stale data and relay loss allow fallback"
   }
   const state = new PreferredPlayerState();
   state.ingest(snapshot, 10000);
-  assertEquals(state.playing(22000), null);
+  assertEquals(state.playing(60000), null);
   state.ingest({ type: "device_unregistered", device_id: "pi" }, 11000);
   assertEquals(state.playing(11000), null);
   state.ingest(snapshot, 12000);

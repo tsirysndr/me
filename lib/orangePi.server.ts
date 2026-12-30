@@ -1,4 +1,4 @@
-import { PreferredPlayerState } from "./preferredPlayer.ts";
+import { FRESH_MS, PreferredPlayerState } from "./preferredPlayer.ts";
 import type { PublicPlayerTrack } from "./preferredPlayer.ts";
 import { isPreferredDevice } from "./liveAudio.ts";
 import { createRockskySocket } from "./rockskySocket.ts";
@@ -12,7 +12,7 @@ function publish() {
   clearTimeout(expiry);
   const track = state.playing();
   for (const listener of listeners) listener(track);
-  if (track) expiry = setTimeout(publish, 12005);
+  if (track) expiry = setTimeout(publish, FRESH_MS + 5);
 }
 
 async function loadOwnerToken(): Promise<string | undefined> {
@@ -32,6 +32,7 @@ async function loadOwnerToken(): Promise<string | undefined> {
 }
 
 const connection = createRockskySocket({
+  url: Deno.env.get("ROCKSKY_WS_URL"),
   loadToken: loadOwnerToken,
   onFrame(frame) {
     state.ingest(frame);
@@ -47,8 +48,9 @@ const connection = createRockskySocket({
         ["track", "status"].includes(String(message?.type)))
     ) publish();
   },
+  // A relay drop is not a stop: the last state stands until its pushes age
+  // out, and the reconnect snapshot replaces it.
   onDisconnect() {
-    state.clear();
     publish();
   },
 });

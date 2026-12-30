@@ -1,4 +1,5 @@
 interface RockskySocketOptions {
+  url?: string;
   loadToken: () => Promise<string | undefined>;
   onFrame: (frame: unknown) => void;
   onDisconnect: () => void;
@@ -36,7 +37,7 @@ export function createRockskySocket(options: RockskySocketOptions) {
         if (stopped) return;
         if (!token) throw new Error("No usable Rocksky login");
         const ws = options.createSocket?.() ??
-          new WebSocket("wss://api.rocksky.app/ws");
+          new WebSocket(options.url || "wss://api.rocksky.app/ws");
         socket = ws;
         let lastMessage = Date.now();
         const disconnect = () => {
