@@ -83,7 +83,32 @@ export default function LiveAudio(
           setStatus("Live audio is not supported by this browser.");
           return;
         }
-        const hls = new Hls({ liveSyncDurationCount: 3, backBufferLength: 0 });
+        // Segments reach the browser through a tunnel from a small board, so a
+        // slow fetch must land in buffer, not in a cut: sit three segments
+        // behind live, hold half a minute, and retry hard before giving up.
+        const hls = new Hls({
+          liveSyncDurationCount: 3,
+          liveMaxLatencyDurationCount: 10,
+          maxBufferLength: 30,
+          maxMaxBufferLength: 60,
+          backBufferLength: 10,
+          fragLoadPolicy: {
+            default: {
+              maxTimeToFirstByteMs: 10000,
+              maxLoadTimeMs: 20000,
+              timeoutRetry: { maxNumRetry: 6, retryDelayMs: 500, maxRetryDelayMs: 4000 },
+              errorRetry: { maxNumRetry: 6, retryDelayMs: 500, maxRetryDelayMs: 4000 },
+            },
+          },
+          playlistLoadPolicy: {
+            default: {
+              maxTimeToFirstByteMs: 10000,
+              maxLoadTimeMs: 20000,
+              timeoutRetry: { maxNumRetry: 6, retryDelayMs: 500, maxRetryDelayMs: 4000 },
+              errorRetry: { maxNumRetry: 6, retryDelayMs: 500, maxRetryDelayMs: 4000 },
+            },
+          },
+        });
         latencyRef.current = () =>
           Number.isFinite(hls.latency)
             ? Math.max(0, hls.latency)
